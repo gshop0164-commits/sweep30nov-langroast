@@ -6,7 +6,7 @@
 // It names the language up front, lands the punch in the last few words,
 // and leans on a quirk every TypeScript dev recognises on sight: `any`
 // quietly opts out of the very type safety TypeScript exists to enforce.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ROAST =
   "TypeScript is JavaScript with a 400-page prenup, and `any` is the clause that lets it cheat on you in production.";
@@ -23,6 +23,11 @@ function main(): void {
   }
   mkdirSync("/output", { recursive: true });
   writeFileSync("/output/entry.txt", line + "\n", "utf8");
+  // Round-trip check: guard against a partial write leaving a stale entry.
+  const written = readFileSync("/output/entry.txt", "utf8");
+  if (written !== line + "\n") {
+    throw new Error("Round-trip check failed: /output/entry.txt does not match the roast.");
+  }
   console.log(`Wrote ${line.length}-char roast to /output/entry.txt`);
 }
 
